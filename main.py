@@ -57,6 +57,22 @@ def main() -> None:
     if written != LINE or written != written.strip():
         print("error: entry does not match the intended excuse", file=sys.stderr)
         raise SystemExit(1)
+    # Second pass: the setup markers, balanced quotes, a sane word
+    # count, no doubled spaces, and a byte-exact readback from disk.
+    for marker in ("my GPS said", "'recalculating'", "going through something"):
+        if marker not in written:
+            print(f"error: excuse is missing {marker!r}", file=sys.stderr)
+            raise SystemExit(1)
+    if written.count("'") != 3 or "  " in written or not written.endswith("."):
+        print("error: excuse punctuation or spacing changed", file=sys.stderr)
+        raise SystemExit(1)
+    if not 18 <= len(written.split()) <= 28:
+        print("error: excuse word count is outside the intended range", file=sys.stderr)
+        raise SystemExit(1)
+    with open(path, "rb") as fh:
+        if fh.read() != LINE.encode("utf-8"):
+            print("error: written bytes differ from the excuse", file=sys.stderr)
+            raise SystemExit(1)
     print(f"{path} ({len(written.encode('utf-8'))} bytes, {len(written)} characters)")
 
 
